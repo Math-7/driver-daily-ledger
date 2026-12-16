@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f0">
+  <meta name="description" content="按天记录跟车费用和凭证，随时导出 Excel。">
+  <title>跟车记账</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/exceljs.min.js"></script>
+  <script defer src="./storage.js"></script>
+  <script defer src="./workbook.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="ledger">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <h1>跟车记账</h1>
+      </div>
+      <button class="export-button" id="export" type="button" disabled>
+        <span class="export-icon" aria-hidden="true"></span><span>导出 Excel</span>
+      </button>
+    </header>
+
+    <section class="day-card" aria-label="当天账目">
+      <div class="date-bar">
+        <span class="calendar-icon" aria-hidden="true"></span>
+        <div class="date-picker">
+          <span class="date-text" id="date-text" aria-hidden="true"></span>
+          <span class="date-tag" id="date-cue" aria-hidden="true">换日期</span>
+          <input type="date" id="date" aria-label="记账日期" required>
+        </div>
+        <button class="date-tag" id="today" type="button" hidden>回到今天</button>
+      </div>
+      <div class="summary">
+        <div class="summary-top">
+          <h2>当天合计</h2>
+          <span class="save-status" id="status" role="status" data-state="working">读取中…</span>
+        </div>
+        <p class="total"><span class="total-symbol">¥</span><span id="total">—</span></p>
+        <div class="summary-bottom">
+          <span id="filled"></span>
+          <button id="retry" type="button" hidden>重试</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="expense-section" aria-labelledby="expense-title">
+      <div class="section-heading">
+        <h2 id="expense-title">费用明细</h2>
+        <button class="history-button" id="history" type="button" disabled>
+          <span class="history-icon" aria-hidden="true"></span>历史记录
+        </button>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="expense-list" id="expenses"></div>
+    </section>
+    <footer>账目仅存此浏览器，请定期导出 Excel。</footer>
+  </main>
+
+  <dialog id="photo-dialog" class="sheet" aria-labelledby="photo-title">
+    <header class="dialog-heading">
+      <h2 id="photo-title"></h2>
+      <button class="close-button" type="button" data-close aria-label="关闭凭证面板">×</button>
+    </header>
+    <div class="photo-actions">
+      <label class="camera-action"><span class="camera-icon" aria-hidden="true"></span>拍照<input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="album-action">从相册添加<input id="album" type="file" accept="image/*" multiple></label>
+    </div>
+    <p class="dialog-status" id="photo-status" role="status" hidden></p>
+  </dialog>
+
+  <dialog id="history-dialog" class="sheet" aria-labelledby="history-title">
+    <header class="dialog-heading">
+      <h2 id="history-title">历史记录</h2>
+      <button class="close-button" type="button" data-close aria-label="关闭历史记录">×</button>
+    </header>
+    <div id="history-list"></div>
+  </dialog>
+
+  <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+    <header class="dialog-heading">
+      <h2 id="viewer-title"></h2>
+      <button class="close-button" type="button" data-close aria-label="关闭大图">×</button>
+    </header>
+    <img id="viewer-image" alt="凭证照片">
+  </dialog>
+</body>
+</html>
