@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f4">
+  <title>日常开销</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script defer src="../vendor/exceljs.min.js"></script>
+  <script defer src="workbook.js"></script>
+</head>
+<body>
+<main>
+  <header class="row">
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8V5a2 2 0 0 0-2-2L5 6a3 3 0 0 0-2 3v9a3 3 0 0 0 3 3h13a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H4m17 5h-5a2 2 0 0 0 0 4h5"/></svg>日常开销</h1>
+    <button id="export" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 Excel</button>
+  </header>
+  <section class="hero">
+    <svg class="art" viewBox="0 0 160 154" aria-hidden="true">
+      <g transform="rotate(-12 90 90)">
+        <path d="M30 68 49 32l63 34M54 53l6-12m13 9 29-22 29 45M88 53l12-10 15 21"/>
+        <rect x="24" y="66" width="114" height="74" rx="12" fill="#adffe4" fill-opacity=".15"/>
+        <path stroke-dasharray="3 5" d="M33 74h94m-94 57h94"/>
+        <rect x="101" y="90" width="43" height="25" rx="10"/><circle cx="114" cy="102" r="4"/>
+      </g>
+      <circle cx="53" cy="26" r="17"/><path d="M47 18l6 8 6-8m-11 9h10m-10 4h10m-5-5v9M15 47v12m-6-6h12M132 13v16m-8-8h16"/>
+    </svg>
+    <button id="month" aria-label="切换或新建月份"><span id="monthText"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="count">整月支出</div>
+    <strong id="total">—</strong>
+  </section>
+  <p id="error" role="alert"></p>
+  <section id="empty" class="card" hidden></section>
+  <div id="ledger" hidden>
+    <section class="card">
+      <div class="row"><h2>分类排行</h2><small>点分类看明细</small></div>
+      <div id="ranking"></div>
+    </section>
+    <section id="details">
+      <div class="row">
+        <h2 id="title">支出明细</h2>
+        <small id="hint">点记录可编辑</small>
+        <button id="clear" hidden>查看全部</button>
+      </div>
+      <div id="subtotal"></div>
+      <div id="days"></div>
+    </section>
+  </div>
+  <footer>
+    <button id="add" class="primary" hidden>＋ 记一笔</button>
+    仅保存在当前浏览器，请定期导出备份
+  </footer>
+</main>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="row"><h2 id="pickTitle">切换或新建月份</h2><button class="close" aria-label="关闭">×</button></div>
+  <div class="row year">
+    <button id="prev" aria-label="上一年">‹</button>
+    <strong id="year"></strong>
+    <button id="next" aria-label="下一年">›</button>
+  </div>
+  <div id="months"></div>
+  <div class="row"><small>带圆点的月份有记录</small><button id="now">回到本月</button></div>
+</dialog>
+<dialog id="sheet" aria-labelledby="editTitle">
+  <form id="entry" autocomplete="off">
+    <div class="row"><h2 id="editTitle">记一笔</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+    <label class="amount">¥<input id="amount" aria-label="金额（元）" inputmode="decimal" placeholder="0.00" required></label>
+    <div id="categories" role="group" aria-label="分类"></div>
+    <label class="field">日期<input id="date" type="date" min="1000-01-01" max="9999-12-31" required></label>
+    <label class="field">备注<input id="note" maxlength="100" placeholder="选填"></label>
+    <p id="problem" role="alert"></p>
+    <div class="row actions">
+      <button type="button" id="remove">删除</button>
+      <button class="primary" id="save">保存这笔</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
