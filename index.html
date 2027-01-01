@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f5f0">
-  <meta name="description" content="按天记录跟车费用和凭证，随时导出 Excel。">
+  <meta name="description" content="每天可记录多笔跟车订单及凭证，随时导出 Excel。">
   <title>跟车记账</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2">
   <script defer src="./vendor/exceljs.min.js"></script>
-  <script defer src="./storage.js"></script>
-  <script defer src="./workbook.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./storage.js?v=2"></script>
+  <script defer src="./workbook.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body>
   <main class="ledger">
@@ -36,7 +36,7 @@
       </div>
       <div class="summary">
         <div class="summary-top">
-          <h2>当天合计</h2>
+          <h2>本单合计</h2>
           <span class="save-status" id="status" role="status" data-state="working">读取中…</span>
         </div>
         <p class="total"><span class="total-symbol">¥</span><span id="total">—</span></p>
@@ -44,7 +44,24 @@
           <span id="filled"></span>
           <button id="retry" type="button" hidden>重试</button>
         </div>
+        <div class="day-total"><span>当天合计 <small id="order-count"></small></span><strong id="day-total">—</strong></div>
       </div>
+    </section>
+
+    <section class="order-card" aria-labelledby="order-title">
+      <div class="section-heading">
+        <h2 id="order-title">订单资料</h2>
+        <button class="order-add" id="new-order" type="button" disabled>＋ 新增一单</button>
+      </div>
+      <button id="order-select" type="button" aria-haspopup="dialog" disabled>切换本日订单</button>
+      <div class="order-fields">
+        <label>司机姓名<input id="driver" type="text" maxlength="50" autocomplete="off" disabled></label>
+        <label>车牌号（车头）<input id="plate" type="text" maxlength="32" autocomplete="off" spellcheck="false" disabled></label>
+        <label class="full-field">订单号<input id="orderNumber" type="text" maxlength="80" autocomplete="off" spellcheck="false" disabled></label>
+      </div>
+      <p id="order-error" class="field-error" role="status" hidden></p>
+      <button id="paste-order" class="paste-button" type="button" disabled>从 Oula 粘贴订单</button>
+      <p id="notice" class="notice" role="status" hidden></p>
     </section>
 
     <section class="expense-section" aria-labelledby="expense-title">
@@ -54,7 +71,6 @@
           <span class="history-icon" aria-hidden="true"></span>历史记录
         </button>
       </div>
-      <p id="notice" class="notice" role="status" hidden></p>
       <div class="expense-list" id="expenses"></div>
     </section>
     <footer>账目仅存此浏览器，请定期导出 Excel。</footer>
@@ -78,6 +94,28 @@
       <button class="close-button" type="button" data-close aria-label="关闭历史记录">×</button>
     </header>
     <div id="history-list"></div>
+  </dialog>
+
+  <dialog id="order-dialog" class="sheet" aria-labelledby="order-list-title">
+    <header class="dialog-heading">
+      <h2 id="order-list-title">切换本日订单</h2>
+      <button class="close-button" type="button" data-close aria-label="关闭订单列表">×</button>
+    </header>
+    <div id="order-list"></div>
+  </dialog>
+
+  <dialog id="paste-dialog" class="sheet" aria-labelledby="paste-title">
+    <header class="dialog-heading">
+      <h2 id="paste-title">从 Oula 粘贴订单</h2>
+      <button class="close-button" type="button" data-close aria-label="关闭粘贴面板">×</button>
+    </header>
+    <p id="paste-date" class="paste-date"></p>
+    <label class="paste-label" for="order-text">从导出的 CSV 或 Excel 粘贴，每单一行。可带表头。无表头时，按「司机姓名、订单编号、车牌号」顺序，司机和车牌可留空。</label>
+    <textarea id="order-text" rows="3" autocomplete="off" spellcheck="false" placeholder="司机姓名,TC000001,车头车牌号"></textarea>
+    <button id="preview-paste" class="order-add" type="button">预览订单</button>
+    <p class="dialog-status" id="paste-status" role="status" hidden></p>
+    <ul id="paste-preview" class="paste-preview" hidden></ul>
+    <button id="apply-paste" class="order-add" type="button" hidden>确认导入</button>
   </dialog>
 
   <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
